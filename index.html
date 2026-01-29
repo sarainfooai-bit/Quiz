@@ -1,0 +1,1438 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>لعبة اختبار تفاعلية - تبسيط قواعد الفصل الثاني</title>
+  <style>
+    :root{
+      --bg1:#0f172a;
+      --bg2:#1e293b;
+      --card:#0b1224cc;
+      --stroke:#2b3a61;
+      --text:#eef2ff;
+      --muted:#c7d2fecc;
+      --btn:#1f2a44;
+      --btnStroke:#31406b;
+      --ok:#16a34a;
+      --bad:#ef4444;
+      --warn:#f59e0b;
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --radius: 22px;
+      --font: system-ui, -apple-system, Segoe UI, Tahoma, Arial, "Noto Kufi Arabic", "Noto Sans Arabic", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:var(--font);
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(99,102,241,.35), transparent 60%),
+        radial-gradient(900px 600px at 85% 20%, rgba(34,197,94,.22), transparent 55%),
+        radial-gradient(900px 700px at 50% 90%, rgba(245,158,11,.18), transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      color:var(--text);
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:18px 14px 32px;
+    }
+
+    header{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo{
+      width:54px;height:54px;border-radius:16px;
+      background: linear-gradient(135deg, rgba(99,102,241,.9), rgba(34,197,94,.8));
+      box-shadow: var(--shadow);
+      display:grid;place-items:center;
+      border:1px solid rgba(255,255,255,.18);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo::after{
+      content:"";
+      position:absolute; inset:-30%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 45%);
+      transform: rotate(18deg);
+    }
+    .logo span{font-size:28px; z-index:1}
+    .titles h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+    .titles p{
+      margin:4px 0 0;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    .hud{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      padding:10px 12px;
+      border-radius:999px;
+      box-shadow: 0 10px 26px rgba(0,0,0,.18);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-size:13px;
+      color:var(--muted);
+      user-select:none;
+    }
+    .pill b{color:var(--text)}
+    .btnSmall{
+      border:none;
+      cursor:pointer;
+      border-radius:999px;
+      padding:10px 12px;
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      color:var(--text);
+      box-shadow: 0 10px 26px rgba(0,0,0,.18);
+      font-family:var(--font);
+      font-size:13px;
+    }
+    .btnSmall:active{transform:translateY(1px)}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+    }
+    @media (max-width: 920px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      background: var(--card);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(900px 260px at 20% 0%, rgba(99,102,241,.20), transparent 60%),
+        radial-gradient(900px 260px at 85% 0%, rgba(34,197,94,.16), transparent 60%);
+      z-index:0;
+    }
+    .card > *{position:relative; z-index:1}
+
+    .lessonRow{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .badge{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(99,102,241,.14);
+      border:1px solid rgba(99,102,241,.25);
+      color:#e9e7ff;
+      font-size:13px;
+      user-select:none;
+    }
+    .badge .ico{font-size:16px}
+    .level{
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(245,158,11,.12);
+      border:1px solid rgba(245,158,11,.26);
+      color:#fff3d6;
+      font-size:13px;
+      user-select:none;
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+
+    .qText{
+      margin:10px 0 14px;
+      font-size:20px;
+      line-height:1.6;
+    }
+    .hint{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+      margin-top:-6px;
+      margin-bottom:12px;
+    }
+
+    .answers{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:8px;
+    }
+    @media (max-width: 560px){
+      .answers{grid-template-columns:1fr}
+      .qText{font-size:19px}
+    }
+
+    .ansBtn{
+      width:100%;
+      min-height:60px;
+      border-radius:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.12);
+      color:var(--text);
+      font-family:var(--font);
+      font-size:16px;
+      padding:14px 14px;
+      cursor:pointer;
+      text-align:right;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      box-shadow: 0 10px 22px rgba(0,0,0,.22);
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .ansBtn:hover{transform: translateY(-1px); border-color: rgba(199,210,254,.28)}
+    .ansBtn:active{transform: translateY(1px)}
+    .ansBtn .lbl{display:flex; gap:10px; align-items:center}
+    .ansBtn .dot{
+      width:28px; height:28px; border-radius:10px;
+      background: rgba(99,102,241,.18);
+      border:1px solid rgba(99,102,241,.28);
+      display:grid; place-items:center;
+      flex:0 0 auto;
+      font-weight:700;
+    }
+    .ansBtn .miniIco{opacity:.95}
+    .ansBtn.correct{
+      border-color: rgba(22,163,74,.7);
+      background: linear-gradient(180deg, rgba(22,163,74,.22), rgba(22,163,74,.12));
+    }
+    .ansBtn.wrong{
+      border-color: rgba(239,68,68,.7);
+      background: linear-gradient(180deg, rgba(239,68,68,.22), rgba(239,68,68,.10));
+    }
+
+    .feedback{
+      margin-top:12px;
+      min-height:36px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:15px;
+      color:var(--muted);
+    }
+    .feedback strong{color:var(--text)}
+    .shake{
+      animation: shake .35s ease;
+    }
+    @keyframes shake{
+      0%,100%{transform:translateX(0)}
+      20%{transform:translateX(10px)}
+      40%{transform:translateX(-10px)}
+      60%{transform:translateX(8px)}
+      80%{transform:translateX(-8px)}
+    }
+
+    /* Right panel */
+    .side h2{
+      margin:0 0 10px;
+      font-size:16px;
+    }
+    .progressBox{
+      display:grid;
+      gap:10px;
+    }
+    .bar{
+      width:100%;
+      height:12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(99,102,241,.95), rgba(34,197,94,.9));
+      border-radius:999px;
+      transition: width .25s ease;
+    }
+    .statRow{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      color:var(--muted);
+      font-size:13px;
+    }
+    .list{
+      margin-top:8px;
+      display:grid;
+      gap:10px;
+    }
+    .tip{
+      padding:12px 12px;
+      border-radius:18px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.7;
+    }
+    .tip b{color:var(--text)}
+    .chipRow{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px}
+    .chip{
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.11);
+      color:var(--muted);
+      font-size:12px;
+      user-select:none;
+    }
+
+    /* Stars / confetti */
+    .fxLayer{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:99;
+    }
+    .star{
+      position:absolute;
+      font-size:18px;
+      opacity:0;
+      animation: pop 900ms ease forwards;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.35));
+    }
+    @keyframes pop{
+      0%{transform: translateY(14px) scale(.6) rotate(-15deg); opacity:0}
+      10%{opacity:1}
+      100%{transform: translateY(-140px) scale(1.35) rotate(18deg); opacity:0}
+    }
+
+    /* Overlay end screen */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background: rgba(2,6,23,.72);
+      backdrop-filter: blur(10px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:120;
+    }
+    .overlay.show{display:flex}
+    .endCard{
+      max-width:720px;
+      width:100%;
+      background: rgba(15,23,42,.88);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+    .endCard h3{margin:0 0 10px; font-size:20px}
+    .endCard p{margin:0 0 14px; color:var(--muted); line-height:1.7}
+    .endGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 620px){ .endGrid{grid-template-columns:1fr} }
+    .bigBtn{
+      width:100%;
+      min-height:54px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.08);
+      color:var(--text);
+      font-family:var(--font);
+      font-size:16px;
+      cursor:pointer;
+      box-shadow: 0 10px 22px rgba(0,0,0,.22);
+    }
+    .bigBtn:active{transform:translateY(1px)}
+    .linkBtn{
+      background: linear-gradient(180deg, rgba(99,102,241,.22), rgba(99,102,241,.10));
+      border-color: rgba(99,102,241,.35);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="fxLayer" id="fxLayer"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><span>🎮</span></div>
+        <div class="titles">
+          <h1>لعبة اختبار تفاعلية — تبسيط قواعد الفصل الدراسي الثاني</h1>
+          <p>أسئلة اختيار من متعدد (30 سؤال) مبنية على: Past Progressive + Making Suggestions + Simple Past.</p>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="pill" title="مستوى الصوت">
+          🔊 <b id="soundState">مفعّل</b>
+        </div>
+        <button class="btnSmall" id="toggleSoundBtn">تشغيل/إيقاف الصوت</button>
+        <button class="btnSmall" id="restartBtn">إعادة البدء</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Main quiz -->
+      <section class="card" id="quizCard">
+        <div class="lessonRow">
+          <div class="badge" id="lessonBadge"><span class="ico">📘</span><span id="lessonName">—</span></div>
+          <div class="level" id="levelBadge"><span>⭐</span><span id="levelName">—</span></div>
+        </div>
+
+        <div class="qText" id="qText">...</div>
+        <div class="hint" id="qHint"></div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="feedback" id="feedback"></div>
+      </section>
+
+      <!-- Side panel -->
+      <aside class="card side">
+        <h2>لوحة التقدّم</h2>
+        <div class="progressBox">
+          <div class="statRow">
+            <span>السؤال: <b id="qCount">1</b> / <b id="qTotal">30</b></span>
+            <span>النقاط: <b id="score">0</b></span>
+          </div>
+          <div class="bar" aria-label="شريط التقدّم"><div id="barFill"></div></div>
+
+          <div class="list">
+            <div class="tip">
+              <b>تذكير سريع (من الكتاب):</b><br>
+              • Past Progressive: لوصف حدث كان مستمرًا في وقت معيّن في الماضي + حدث كان مستمرًا وقطعه حدث آخر.<br>
+              • Making Suggestions: Why don’t + فعل (بدون ing) / How about + ing / What about + ing.<br>
+              • Simple Past: أفعال عادية نضيف -ed، وأفعال غير منتظمة تتغير كليًا، مع كلمات مثل: yesterday, last week, ago, in 2000, when I was a child.
+            </div>
+
+            <div class="tip">
+              <b>كيف تلعب؟</b><br>
+              اختر إجابة. إذا كانت صحيحة تظهر ألوان خضراء ونجوم وينتقل للسؤال التالي تلقائيًا. إذا كانت خاطئة يظهر لون أحمر ويبقى السؤال حتى تختار الصحيح.
+              <div class="chipRow">
+                <div class="chip">أزرار كبيرة</div>
+                <div class="chip">خط واضح</div>
+                <div class="chip">يعمل على الكمبيوتر واللوحي</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- End overlay -->
+  <div class="overlay" id="overlay">
+    <div class="endCard">
+      <h3>🎉 أحسنت! انتهت اللعبة</h3>
+      <p id="endText"></p>
+      <div class="endGrid">
+        <button class="bigBtn linkBtn" id="playAgainBtn">العب مرة أخرى</button>
+        <button class="bigBtn" id="closeOverlayBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =========================
+   أسئلة مستخرجة من محتوى الملف فقط
+   Past Progressive / Making Suggestions / Simple Past
+   ========================= */
+
+const QUESTIONS = [
+  // ---------- Past Progressive (الماضي المستمر) ----------
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "سهل",
+    icon: "⏳",
+    hint: "تذكّر: I/He/She/It was + V-ing",
+    q: "ما الصيغة الصحيحة للماضي المستمر مع I ؟",
+    options: [
+      "I was + V-ing",
+      "I were + V-ing",
+      "I was + V-ed",
+      "I did + verb"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "سهل",
+    icon: "⏳",
+    hint: "تذكّر: You/We/They were + V-ing",
+    q: "ما الصيغة الصحيحة للماضي المستمر مع They ؟",
+    options: [
+      "They was + V-ing",
+      "They were + V-ing",
+      "They were + V-ed",
+      "They didn’t + verb"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "سهل",
+    icon: "📝",
+    hint: "اختر الجملة المطابقة للأمثلة في الورقة.",
+    q: "أي جملة هي مثال للماضي المستمر كما ورد؟",
+    options: [
+      "I was studying yesterday at 6 o’clock.",
+      "I scored a goal yesterday.",
+      "Graham Bell invented the phone.",
+      "Did you go to school yesterday?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "سهل",
+    icon: "⚽",
+    hint: "يوجد مثال في الورقة عن اللعب.",
+    q: "أي جملة هي مثال للماضي المستمر كما ورد؟",
+    options: [
+      "They were playing football.",
+      "They played football last week.",
+      "They didn’t play football.",
+      "Did they play football?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "متوسط",
+    icon: "🚫",
+    hint: "النفي: wasn’t / weren’t + V-ing",
+    q: "ما صيغة النفي الصحيحة للماضي المستمر؟",
+    options: [
+      "subject + didn’t + verb",
+      "subject + wasn’t/weren’t + V-ing",
+      "Did + subject + verb",
+      "subject + -ed"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "متوسط",
+    icon: "🚫",
+    hint: "اختر المثال الصحيح للنفي من الورقة.",
+    q: "أي جملة نفي للماضي المستمر كما ورد؟",
+    options: [
+      "She wasn’t sleeping.",
+      "She didn’t sleeping.",
+      "She wasn’t sleep.",
+      "She didn’t sleeped."
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "متوسط",
+    icon: "📺",
+    hint: "اختر المثال الصحيح للنفي من الورقة.",
+    q: "أي جملة نفي للماضي المستمر كما ورد؟",
+    options: [
+      "We weren’t watching TV.",
+      "We wasn’t watching TV.",
+      "We didn’t watching TV.",
+      "We weren’t watch TV."
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "متوسط",
+    icon: "❓",
+    hint: "السؤال: Was/Were + subject + V-ing ?",
+    q: "ما صيغة السؤال الصحيحة للماضي المستمر؟",
+    options: [
+      "Did + subject + verb ?",
+      "Was/Were + subject + V-ing ?",
+      "subject + wasn’t/weren’t + V-ing ?",
+      "subject + -ed ?"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "متوسط",
+    icon: "📚",
+    hint: "اختر المثال الصحيح من الورقة.",
+    q: "أي سؤال للماضي المستمر ورد في الورقة؟",
+    options: [
+      "Was he reading a book?",
+      "Did he reading a book?",
+      "Was he read a book?",
+      "Were he reading a book?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "متوسط",
+    icon: "🏃",
+    hint: "اختر المثال الصحيح من الورقة.",
+    q: "أي سؤال للماضي المستمر ورد في الورقة؟",
+    options: [
+      "Were they running?",
+      "Was they running?",
+      "Did they running?",
+      "Were they run?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "متوسط",
+    icon: "✅",
+    hint: "الإجابة القصيرة: Yes, + subject + was/were",
+    q: "ما الصيغة الصحيحة للإجابة القصيرة (نعم) في الماضي المستمر؟",
+    options: [
+      "Yes, + subject + did",
+      "Yes, + subject + was/were",
+      "Yes, + subject + wasn’t/weren’t",
+      "Yes, + subject + -ed"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "متوسط",
+    icon: "✅",
+    hint: "من الورقة: Yes, he was.",
+    q: "اختر الإجابة القصيرة الصحيحة للسؤال: Was he reading a book?",
+    options: [
+      "Yes, he did.",
+      "Yes, he was.",
+      "Yes, he were.",
+      "Yes, he wasn’t."
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "متوسط",
+    icon: "❌",
+    hint: "الإجابة القصيرة (لا): No, + subject + wasn’t/weren’t",
+    q: "ما الصيغة الصحيحة للإجابة القصيرة (لا) في الماضي المستمر؟",
+    options: [
+      "No, + subject + didn’t",
+      "No, + subject + wasn’t/weren’t",
+      "No, + subject + was/were",
+      "No, + subject + -ed"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "متوسط",
+    icon: "❌",
+    hint: "من الورقة: No, she wasn’t.",
+    q: "اختر الإجابة القصيرة الصحيحة للسؤال: Was she crying?",
+    options: [
+      "No, she didn’t.",
+      "No, she wasn’t.",
+      "No, she weren’t.",
+      "No, she was."
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "تفكير",
+    icon: "🧠",
+    hint: "من الورقة: نستخدم What/Why/How/Where was/were + subject + V-ing",
+    q: "أي تركيب صحيح لأسئلة (What/Why/How/Where) في الماضي المستمر؟",
+    options: [
+      "What / Why / How / Where + did + subject + verb",
+      "What / Why / How / Where + was/were + subject + V-ing",
+      "What / Why / How / Where + subject + wasn’t/weren’t + V-ing",
+      "What / Why / How / Where + subject + -ed"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "تفكير",
+    icon: "🧠",
+    hint: "اختر المثال الصحيح من الورقة.",
+    q: "أي سؤال ورد كمثال لأسئلة الماضي المستمر؟",
+    options: [
+      "What was he doing?",
+      "What did he doing?",
+      "What was he do?",
+      "What he was doing?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "تفكير",
+    icon: "🧠",
+    hint: "اختر المثال الصحيح من الورقة.",
+    q: "أي سؤال ورد كمثال لأسئلة الماضي المستمر؟",
+    options: [
+      "Where were they playing?",
+      "Where did they playing?",
+      "Where were they play?",
+      "Where they were playing?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "تفكير",
+    icon: "🧩",
+    hint: "من الورقة: الماضي المستمر لوصف حدث كان مستمرًا في وقت معيّن في الماضي.",
+    q: "حسب الورقة، الماضي المستمر يُستخدم أساسًا لـ…",
+    options: [
+      "لوصف حدث كان مستمرًا في وقت معيّن في الماضي.",
+      "لوصف حقائق عامة فقط.",
+      "للتحدث عن المستقبل فقط.",
+      "لعمل اقتراحات فقط."
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Past Progressive (الماضي المستمر)",
+    level: "تفكير",
+    icon: "🧩",
+    hint: "من الورقة: حدث كان مستمرًا وقطعه حدث آخر.",
+    q: "حسب الورقة، من استخدامات الماضي المستمر أنه يصف…",
+    options: [
+      "حدث قصير فقط بلا انقطاع.",
+      "حدث كان مستمرًا وقطعه حدث آخر.",
+      "أفعال غير منتظمة فقط.",
+      "كلمات مفتاحية مثل yesterday فقط."
+    ],
+    answer: 1
+  },
+
+  // ---------- Making Suggestions (تقديم الاقتراحات) ----------
+  {
+    lesson: "Making Suggestions (تقديم الاقتراحات)",
+    level: "سهل",
+    icon: "💡",
+    hint: "من الورقة: Why don’t + فعل (بدون ing)",
+    q: "في تركيب Why don’t … ماذا يحدث للفعل بعده؟",
+    options: [
+      "يأتي مع ing",
+      "يأتي بدون ing",
+      "يأتي مع -ed",
+      "يأتي بعده did"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Making Suggestions (تقديم الاقتراحات)",
+    level: "سهل",
+    icon: "💬",
+    hint: "اختر المثال كما ورد في الورقة.",
+    q: "أي مثال لِـ Why don’t ورد في الورقة؟",
+    options: [
+      "Why don’t you tell me about your characters?",
+      "Why don’t you telling me about your characters?",
+      "Why don’t you told me about your characters?",
+      "Why don’t you to tell me about your characters?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Making Suggestions (تقديم الاقتراحات)",
+    level: "سهل",
+    icon: "💬",
+    hint: "اختر المثال كما ورد في الورقة.",
+    q: "أي مثال آخر لِـ Why don’t ورد في الورقة؟",
+    options: [
+      "Why don’t we talk about the ending?",
+      "Why don’t we talking about the ending?",
+      "Why don’t we talked about the ending?",
+      "Why don’t we to talk about the ending?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Making Suggestions (تقديم الاقتراحات)",
+    level: "سهل",
+    icon: "🖍️",
+    hint: "من الورقة: How about + Verb + ing",
+    q: "ما الصيغة الصحيحة بعد How about ؟",
+    options: [
+      "Verb فقط",
+      "Verb + ing",
+      "-ed فقط",
+      "did + verb"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Making Suggestions (تقديم الاقتراحات)",
+    level: "متوسط",
+    icon: "🧠",
+    hint: "اختر المثال كما ورد في الورقة.",
+    q: "أي مثال لِـ How about ورد في الورقة؟",
+    options: [
+      "How about ending the story with a fight?",
+      "How about end the story with a fight?",
+      "How about ended the story with a fight?",
+      "How about to end the story with a fight?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Making Suggestions (تقديم الاقتراحات)",
+    level: "متوسط",
+    icon: "🎬",
+    hint: "اختر المثال كما ورد في الورقة.",
+    q: "أي مثال آخر لِـ How about ورد في الورقة؟",
+    options: [
+      "How about drawing a storyboard?",
+      "How about draw a storyboard?",
+      "How about drew a storyboard?",
+      "How about to draw a storyboard?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Making Suggestions (تقديم الاقتراحات)",
+    level: "سهل",
+    icon: "💭",
+    hint: "من الورقة: What about + Verb + ing",
+    q: "ما الصيغة الصحيحة بعد What about ؟",
+    options: [
+      "Verb فقط",
+      "Verb + ing",
+      "-ed فقط",
+      "was/were + verb"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Making Suggestions (تقديم الاقتراحات)",
+    level: "متوسط",
+    icon: "👩‍🏫",
+    hint: "اختر المثال كما ورد في الورقة.",
+    q: "أي مثال لِـ What about ورد في الورقة؟",
+    options: [
+      "What about asking the teacher for help?",
+      "What about ask the teacher for help?",
+      "What about asked the teacher for help?",
+      "What about to ask the teacher for help?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Making Suggestions (تقديم الاقتراحات)",
+    level: "متوسط",
+    icon: "📖",
+    hint: "اختر المثال كما ورد في الورقة.",
+    q: "أي مثال آخر لِـ What about ورد في الورقة؟",
+    options: [
+      "What about changing a famous fairy tale?",
+      "What about change a famous fairy tale?",
+      "What about changed a famous fairy tale?",
+      "What about to change a famous fairy tale?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Making Suggestions (تقديم الاقتراحات)",
+    level: "تفكير",
+    icon: "🧩",
+    hint: "من الورقة: كلها تُستخدم لتقديم اقتراحات.",
+    q: "حسب الورقة، العبارات: Why don’t / How about / What about تُستخدم لـ…",
+    options: [
+      "تقديم اقتراحات",
+      "صياغة النفي فقط",
+      "زمن الماضي البسيط",
+      "طرح أسئلة What/Where في الماضي المستمر فقط"
+    ],
+    answer: 0
+  },
+
+  // ---------- Simple Past (الماضي البسيط) ----------
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "سهل",
+    icon: "🕰️",
+    hint: "من الورقة: في الماضي البسيط يكون الفعل قصيرًا (short actions).",
+    q: "حسب الورقة، في الماضي البسيط يكون الفعل…",
+    options: [
+      "طويلًا (long actions)",
+      "قصيرًا (short actions)",
+      "دائمًا مع ing",
+      "دائمًا مع was/were"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "سهل",
+    icon: "🕰️",
+    hint: "من الورقة: في الماضي المستمر يكون الفعل طويل (long actions).",
+    q: "حسب الورقة، في الماضي المستمر يكون الفعل…",
+    options: [
+      "قصيرًا (short actions)",
+      "طويلًا (long actions)",
+      "دائمًا مع -ed",
+      "دائمًا مع did"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "سهل",
+    icon: "🏆",
+    hint: "اختر المثال كما ورد في الورقة.",
+    q: "أي جملة مثال للماضي البسيط كما ورد؟",
+    options: [
+      "I scored a goal yesterday.",
+      "I was studying yesterday at 6 o’clock.",
+      "They were playing football.",
+      "Was he reading a book?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "سهل",
+    icon: "☎️",
+    hint: "اختر المثال كما ورد في الورقة.",
+    q: "أي جملة مثال للماضي البسيط (وقائع في الماضي) كما ورد؟",
+    options: [
+      "Graham Bell invented the phone.",
+      "Graham Bell was inventing the phone.",
+      "Graham Bell didn’t inventing the phone.",
+      "Did Graham Bell invented the phone?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "✍️",
+    hint: "من الورقة: الأفعال العادية نضيف -ed.",
+    q: "حسب الورقة، كيف نكوّن الماضي للأفعال العادية؟",
+    options: [
+      "نضيف ing",
+      "نضيف -ed",
+      "نضيف was/were",
+      "نضيف didn’t"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "🎯",
+    hint: "مثال من الورقة: play → played",
+    q: "اختر التحويل الصحيح كما ورد: play → ؟",
+    options: [
+      "playd",
+      "played",
+      "playing",
+      "plays"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "👀",
+    hint: "مثال من الورقة: watch → watched",
+    q: "اختر التحويل الصحيح كما ورد: watch → ؟",
+    options: [
+      "watcht",
+      "watched",
+      "watching",
+      "watches"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "🔁",
+    hint: "من الورقة: الأفعال غير المنتظمة تتغير كليًا (Irregular).",
+    q: "حسب الورقة، الأفعال غير المنتظمة (Irregular) في الماضي…",
+    options: [
+      "نضيف لها -ed دائمًا",
+      "تتغير كليًا",
+      "نضيف لها ing",
+      "نضع قبلها was/were"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "🚶",
+    hint: "مثال من الورقة: go → went",
+    q: "اختر الماضي الصحيح كما ورد: go → ؟",
+    options: [
+      "goed",
+      "went",
+      "goes",
+      "going"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "🍽️",
+    hint: "مثال من الورقة: eat → ate",
+    q: "اختر الماضي الصحيح كما ورد: eat → ؟",
+    options: [
+      "eated",
+      "ate",
+      "eats",
+      "eating"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "🚫",
+    hint: "من الورقة: النفي = subject + didn’t + verb",
+    q: "ما صيغة النفي الصحيحة في الماضي البسيط؟",
+    options: [
+      "subject + wasn’t/weren’t + V-ing",
+      "subject + didn’t + verb",
+      "Was/Were + subject + V-ing ?",
+      "subject + was + -ed"
+    ],
+    answer: 1
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "🏫",
+    hint: "مثال من الورقة.",
+    q: "أي جملة نفي للماضي البسيط وردت؟",
+    options: [
+      "I didn’t go to school yesterday.",
+      "I wasn’t go to school yesterday.",
+      "I didn’t went to school yesterday.",
+      "I wasn’t going to school yesterday."
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "🎞️",
+    hint: "مثال من الورقة.",
+    q: "أي جملة نفي للماضي البسيط وردت؟",
+    options: [
+      "They didn’t watch the movie.",
+      "They weren’t watch the movie.",
+      "They didn’t watched the movie.",
+      "They wasn’t watching the movie."
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "❓",
+    hint: "من الورقة: السؤال = Did + subject + verb",
+    q: "ما صيغة السؤال الصحيحة في الماضي البسيط؟",
+    options: [
+      "Did + subject + verb",
+      "Was/Were + subject + V-ing",
+      "subject + didn’t + verb",
+      "subject + was + V-ing"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "🏫",
+    hint: "مثال من الورقة.",
+    q: "أي سؤال في الماضي البسيط ورد؟",
+    options: [
+      "Did you go to school yesterday?",
+      "Were you go to school yesterday?",
+      "Did you went to school yesterday?",
+      "Was you going to school yesterday?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "متوسط",
+    icon: "⚽",
+    hint: "مثال من الورقة.",
+    q: "أي سؤال في الماضي البسيط ورد؟",
+    options: [
+      "Did he play football last week?",
+      "Did he played football last week?",
+      "Was he play football last week?",
+      "Were he playing football last week?"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "تفكير",
+    icon: "🔎",
+    hint: "من الورقة: الكلمات المفتاحية للماضي البسيط.",
+    q: "أي مجموعة كلمات مفتاحية وردت للماضي البسيط في الورقة؟",
+    options: [
+      "yesterday, last week, ago, in 2000, when I was a child",
+      "now, today, tomorrow",
+      "at 6 o’clock فقط",
+      "What/Why/How/Where فقط"
+    ],
+    answer: 0
+  },
+  {
+    lesson: "Simple Past (الماضي البسيط)",
+    level: "تفكير",
+    icon: "🧠",
+    hint: "من الورقة: التكوين للأفعال العادية vs غير المنتظمة.",
+    q: "حسب الورقة، الفرق الأساسي في التكوين بين الأفعال العادية وغير المنتظمة هو…",
+    options: [
+      "العادية تتغير كليًا، وغير المنتظمة نضيف -ed",
+      "العادية نضيف -ed، وغير المنتظمة تتغير كليًا",
+      "العادية تأتي مع ing، وغير المنتظمة مع -ed",
+      "لا يوجد فرق"
+    ],
+    answer: 1
+  }
+];
+
+// ====== State ======
+let idx = 0;
+let score = 0;
+let locked = false;
+let soundOn = true;
+
+// ====== Audio (Web Audio API) ======
+let audioCtx = null;
+let bgNode = null;
+let bgGain = null;
+
+function ensureAudio(){
+  if (!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+}
+
+function beep(type="good"){
+  if (!soundOn) return;
+  ensureAudio();
+  const now = audioCtx.currentTime;
+
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+
+  o.type = "sine";
+  if (type === "good"){
+    o.frequency.setValueAtTime(740, now);
+    o.frequency.exponentialRampToValueAtTime(990, now + 0.12);
+  } else {
+    o.type = "triangle";
+    o.frequency.setValueAtTime(260, now);
+    o.frequency.exponentialRampToValueAtTime(180, now + 0.14);
+  }
+
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+  o.connect(g);
+  g.connect(audioCtx.destination);
+  o.start(now);
+  o.stop(now + 0.25);
+}
+
+function startBackground(){
+  if (!soundOn) return;
+  ensureAudio();
+  if (bgNode) return;
+
+  // نغمة هادئة جدًا (موسيقى خلفية بسيطة)
+  bgNode = audioCtx.createOscillator();
+  bgGain = audioCtx.createGain();
+  bgNode.type = "sine";
+  bgNode.frequency.value = 110; // نغمة منخفضة
+  bgGain.gain.value = 0.02;     // منخفضة جدًا لتكون "هادئة"
+  bgNode.connect(bgGain);
+  bgGain.connect(audioCtx.destination);
+  bgNode.start();
+
+  // حركة بسيطة بالنغمة لتكون لطيفة
+  const lfo = audioCtx.createOscillator();
+  const lfoGain = audioCtx.createGain();
+  lfo.type = "sine";
+  lfo.frequency.value = 0.25;
+  lfoGain.gain.value = 14;
+  lfo.connect(lfoGain);
+  lfoGain.connect(bgNode.frequency);
+  lfo.start();
+
+  bgNode._lfo = lfo;
+  bgNode._lfoGain = lfoGain;
+}
+
+function stopBackground(){
+  if (!bgNode) return;
+  try{
+    bgNode._lfo?.stop();
+    bgNode.stop();
+  }catch(e){}
+  bgNode = null;
+  bgGain = null;
+}
+
+// ====== FX ======
+const fxLayer = document.getElementById("fxLayer");
+function starsBurst(){
+  const icons = ["⭐","✨","🌟","💫"];
+  for (let i=0;i<18;i++){
+    const s = document.createElement("div");
+    s.className = "star";
+    s.textContent = icons[Math.floor(Math.random()*icons.length)];
+    const x = Math.random()*window.innerWidth;
+    const y = (window.innerHeight*0.45) + (Math.random()*80);
+    s.style.left = x+"px";
+    s.style.top = y+"px";
+    s.style.animationDelay = (Math.random()*120)+"ms";
+    s.style.fontSize = (16 + Math.random()*18)+"px";
+    fxLayer.appendChild(s);
+    setTimeout(()=>s.remove(), 1100);
+  }
+}
+
+// ====== UI Refs ======
+const lessonNameEl = document.getElementById("lessonName");
+const lessonBadgeEl = document.getElementById("lessonBadge");
+const levelNameEl = document.getElementById("levelName");
+const qTextEl = document.getElementById("qText");
+const qHintEl = document.getElementById("qHint");
+const answersEl = document.getElementById("answers");
+const feedbackEl = document.getElementById("feedback");
+const qCountEl = document.getElementById("qCount");
+const qTotalEl = document.getElementById("qTotal");
+const scoreEl = document.getElementById("score");
+const barFillEl = document.getElementById("barFill");
+
+const toggleSoundBtn = document.getElementById("toggleSoundBtn");
+const soundStateEl = document.getElementById("soundState");
+const restartBtn = document.getElementById("restartBtn");
+
+const overlay = document.getElementById("overlay");
+const endText = document.getElementById("endText");
+const playAgainBtn = document.getElementById("playAgainBtn");
+const closeOverlayBtn = document.getElementById("closeOverlayBtn");
+
+qTotalEl.textContent = QUESTIONS.length;
+
+// ====== Helpers ======
+function levelEmoji(level){
+  if (level === "سهل") return "🟢";
+  if (level === "متوسط") return "🟡";
+  return "🟣";
+}
+function lessonEmoji(lesson){
+  if (lesson.includes("Past Progressive")) return "⏳";
+  if (lesson.includes("Making Suggestions")) return "💡";
+  return "🕰️";
+}
+function setBadge(lesson, level){
+  lessonNameEl.textContent = lesson;
+  lessonBadgeEl.querySelector(".ico").textContent = lessonEmoji(lesson);
+  levelNameEl.textContent = `${levelEmoji(level)} ${level}`;
+}
+
+function updateHUD(){
+  qCountEl.textContent = String(idx+1);
+  scoreEl.textContent = String(score);
+  barFillEl.style.width = ((idx)/QUESTIONS.length * 100).toFixed(1) + "%";
+}
+
+function renderQuestion(){
+  locked = false;
+  feedbackEl.textContent = "";
+  answersEl.innerHTML = "";
+
+  const item = QUESTIONS[idx];
+  setBadge(item.lesson, item.level);
+
+  qTextEl.textContent = `${item.icon}  ${item.q}`;
+  qHintEl.textContent = item.hint ? `💡 تلميح: ${item.hint}` : "";
+
+  const letters = ["A","B","C","D"];
+  const miniIcons = ["🧩","🧠","📌","🎯"];
+
+  item.options.forEach((opt, i)=>{
+    const btn = document.createElement("button");
+    btn.className = "ansBtn";
+    btn.type = "button";
+    btn.innerHTML = `
+      <span class="lbl">
+        <span class="dot">${letters[i]}</span>
+        <span>${opt}</span>
+      </span>
+      <span class="miniIco" aria-hidden="true">${miniIcons[i]}</span>
+    `;
+    btn.addEventListener("click", ()=>choose(i, btn));
+    answersEl.appendChild(btn);
+  });
+
+  updateHUD();
+}
+
+function choose(i, btn){
+  if (locked) return;
+  const item = QUESTIONS[idx];
+
+  if (i === item.answer){
+    locked = true;
+    score += 1;
+
+    // ألوان خضراء + نجوم + صوت تشجيعي
+    btn.classList.add("correct");
+    feedbackEl.innerHTML = `✅ <strong>ممتاز!</strong> إجابة صحيحة.`;
+    beep("good");
+    starsBurst();
+
+    // تمييز بسيط على البطاقة
+    const card = document.getElementById("quizCard");
+    card.style.outline = "2px solid rgba(22,163,74,.55)";
+    card.style.boxShadow = "0 18px 55px rgba(22,163,74,.15), 0 18px 50px rgba(0,0,0,.35)";
+
+    setTimeout(()=>{
+      card.style.outline = "";
+      card.style.boxShadow = "";
+      next();
+    }, 700);
+
+  } else {
+    // خطأ: أحمر + تنبيه لطيف + يبقى بالسؤال
+    btn.classList.add("wrong");
+    feedbackEl.innerHTML = `⚠️ <strong>حاول مرة أخرى</strong> — اختر الإجابة الصحيحة.`;
+    beep("bad");
+
+    // اهتزاز لطيف للبطاقة
+    const card = document.getElementById("quizCard");
+    card.classList.remove("shake");
+    void card.offsetWidth;
+    card.classList.add("shake");
+  }
+}
+
+function next(){
+  if (idx < QUESTIONS.length - 1){
+    idx++;
+    renderQuestion();
+  } else {
+    // نهاية
+    barFillEl.style.width = "100%";
+    showEnd();
+  }
+}
+
+function showEnd(){
+  overlay.classList.add("show");
+  endText.innerHTML = `نتيجتك: <b>${score}</b> من <b>${QUESTIONS.length}</b> ✅<br>أعد اللعب لتحسين نتيجتك!`;
+  // احتفال بسيط
+  starsBurst();
+  starsBurst();
+  if (soundOn) beep("good");
+}
+
+function restart(){
+  idx = 0;
+  score = 0;
+  overlay.classList.remove("show");
+  renderQuestion();
+}
+
+// ====== Controls ======
+toggleSoundBtn.addEventListener("click", async ()=>{
+  soundOn = !soundOn;
+  soundStateEl.textContent = soundOn ? "مفعّل" : "متوقف";
+
+  if (soundOn){
+    // لازم تفاعل مستخدم لتفعيل الصوت في بعض المتصفحات
+    ensureAudio();
+    await audioCtx.resume?.();
+    startBackground();
+    beep("good");
+  } else {
+    stopBackground();
+  }
+});
+
+restartBtn.addEventListener("click", restart);
+playAgainBtn.addEventListener("click", restart);
+closeOverlayBtn.addEventListener("click", ()=>overlay.classList.remove("show"));
+
+// ====== Init ======
+(function init(){
+  // تشغيل موسيقى خلفية بعد أول تفاعل (قيود المتصفح)
+  document.addEventListener("pointerdown", async function firstTouch(){
+    document.removeEventListener("pointerdown", firstTouch);
+    if (soundOn){
+      ensureAudio();
+      await audioCtx.resume?.();
+      startBackground();
+    }
+  }, {once:true});
+
+  renderQuestion();
+})();
+</script>
+</body>
+</html>
